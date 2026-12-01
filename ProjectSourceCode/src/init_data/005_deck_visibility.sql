@@ -6,6 +6,17 @@
 ALTER TABLE decks
     ADD COLUMN IF NOT EXISTS visibility TEXT NOT NULL DEFAULT 'public';
 
-ALTER TABLE decks
-    ADD CONSTRAINT decks_visibility_check
-    CHECK (visibility IN ('private', 'public', 'published'));
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conrelid = 'decks'::regclass
+          AND conname = 'decks_visibility_check'
+    ) THEN
+        ALTER TABLE decks
+            ADD CONSTRAINT decks_visibility_check
+            CHECK (visibility IN ('private', 'public', 'published'));
+    END IF;
+END;
+$$;
