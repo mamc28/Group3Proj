@@ -74,6 +74,11 @@ router.get('/dictionary', async (req, res) => {
             });
         }
 
+        console.error('Dictionary lookup failed:', {
+            code: error.code,
+            status: error.response?.status,
+            name: error.name,
+        });
         return res.status(502).json({
             message: 'Dictionary lookup is unavailable. Please try again.',
         });
