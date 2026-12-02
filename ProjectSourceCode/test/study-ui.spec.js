@@ -126,6 +126,31 @@ describe('Confidence-rating study interactions', () => {
     expect(doc.activeElement.id).to.equal('study-focus');
   });
 
+  it('offers a return-home link after finishing in distraction-free mode', async () => {
+    let reviewed = false;
+    const doc = setup(async (_url, options) => {
+      if (options?.method) {
+        reviewed = true;
+        return response({});
+      }
+      return response({ cards: [item(10, !reviewed)] });
+    });
+    await settle();
+    const home = doc.getElementById('study-home');
+    expect(home.hidden).to.equal(true);
+
+    const dialog = doc.getElementById('study-focus-dialog');
+    dialog.showModal = () => { dialog.open = true; };
+    doc.getElementById('study-focus').click();
+    doc.getElementById('study-flip').click();
+    doc.querySelector('[data-rating="good"]').click();
+    await settle();
+
+    expect(doc.getElementById('study-complete-title').textContent).to.equal('All caught up for now');
+    expect(home.hidden).to.equal(false);
+    expect(home.getAttribute('href')).to.equal('/home');
+  });
+
   it('allows retry after an initial queue failure', async () => {
     let gets = 0;
     const doc = setup(async () => ++gets === 1

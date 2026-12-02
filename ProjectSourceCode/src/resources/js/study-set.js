@@ -10,8 +10,10 @@
   const back = card.querySelector('.study-back');
   const ratingButtons = [...session.querySelectorAll('[data-rating]')];
   const endpoint = `/decks/${session.dataset.deckId}/study`;
+  const focusDialog = get('focus-dialog');
   let queue = [];
   let current = null;
+  let finished = false;
   let flipped = false;
   let saving = false;
   let loading = false;
@@ -22,6 +24,10 @@
   function showError(message = '') {
     get('error').textContent = message;
     get('error').hidden = !message;
+  }
+
+  function updateHomeLink() {
+    get('home').hidden = !(finished && focusDialog.open);
   }
 
   function intervalLabel(seconds) {
@@ -68,6 +74,8 @@
   function render() {
     current = queue[0];
     pending = null;
+    finished = false;
+    updateHomeLink();
     get('review').hidden = false;
     get('complete').hidden = true;
     card.classList.add('is-resetting');
@@ -93,6 +101,8 @@
   async function loadQueue(moveFocus = false) {
     if (loading || saving) return;
     loading = true;
+    finished = false;
+    updateHomeLink();
     clearTimeout(refreshTimer);
     showError();
     get('restart').disabled = true;
@@ -108,6 +118,7 @@
         if (moveFocus) card.focus();
       } else {
         current = null;
+        finished = true;
         get('review').hidden = true;
         get('complete').hidden = false;
         get('complete-title').textContent = 'All caught up for now';
@@ -116,6 +127,7 @@
         get('complete-description').textContent = next
           ? `Next review: ${next.toLocaleString()}. Due cards will appear here automatically.`
           : 'There are no cards to review. You can browse the set below.';
+        updateHomeLink();
         get('count').textContent = `0 due · ${reviewed} reviewed this visit`;
         get('progress').max = Math.max(1, reviewed);
         get('progress').value = reviewed;
@@ -130,6 +142,7 @@
       get('complete').hidden = false;
       get('complete-title').textContent = 'Review queue unavailable';
       get('complete-description').textContent = 'Check your connection and try again.';
+      updateHomeLink();
     } finally {
       loading = false;
       get('restart').disabled = false;
@@ -168,6 +181,8 @@
       if (error.status === 409 || error.status === 404 || error.status === 400) {
         showError(error.message);
         pending = null;
+        finished = false;
+        updateHomeLink();
         get('review').hidden = true;
         get('complete').hidden = false;
         get('complete-title').textContent = 'Reload your review queue';
@@ -191,7 +206,6 @@
   get('flip').addEventListener('click', flip);
   ratingButtons.forEach(button => button.addEventListener('click', () => rate(button.dataset.rating)));
   get('restart').addEventListener('click', () => loadQueue(true));
-  const focusDialog = get('focus-dialog');
   const sessionMarker = document.createComment('study session position');
   session.before(sessionMarker);
   let nativeFullscreen = false;
@@ -201,6 +215,7 @@
     document.documentElement.classList.remove('study-focus-open');
     get('focus').hidden = false;
     get('exit').hidden = true;
+    updateHomeLink();
     get('focus').focus();
   }
 
@@ -217,6 +232,7 @@
     get('exit').hidden = false;
     document.documentElement.classList.add('study-focus-open');
     focusDialog.showModal();
+    updateHomeLink();
     get('exit').focus();
     // The modal remains a full-window study view if browser fullscreen is unavailable.
     if (focusDialog.requestFullscreen) {
