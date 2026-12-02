@@ -21,6 +21,16 @@ Jackson Roy, Travis Ellis, Max McEvoy, Eric Lin, and Amelia Kulihaapai.
 Node.js, Express, Handlebars, PostgreSQL, and Docker Compose. Tests use Mocha,
 Chai, and jsdom.
 
+## Repository layout
+
+- `ProjectSourceCode/` contains the npm and Docker Compose configuration.
+  - `src/` contains the Express server, Handlebars views, static assets, and
+    database initialization scripts.
+  - `test/` contains the automated tests.
+- `MilestoneSubmissions/` contains milestone documents, release notes, and the
+  user acceptance test plan.
+- `TeamMeetingLogs/` contains weekly meeting notes.
+
 ## Getting started
 
 ### Prerequisites
@@ -50,7 +60,7 @@ docker compose -p lab10-test -f docker-compose.test.yaml up --abort-on-container
 
 ## Deployment
 
-The team’s deployed application URL has yet to be added to this README.
+[Open Scramble on Render](https://group3proj-jkrk.onrender.com/login)
 
 ## AI assistance
 
