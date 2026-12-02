@@ -20,9 +20,9 @@ services:
       db-test:
         condition: service_healthy
     volumes:
-      - ../:/repository
+      - ./:/repository
       - lab10-test-node-modules:/repository/node_modules
-    command: ['sh', '-c', 'node ProjectSourceCode/src/migrateStudy.js && npm test']
+    command: ['sh', '-c', 'npm install --no-package-lock && node src/migrateStudy.js && npm test']
 volumes:
   lab10-test-db:
   lab10-test-node-modules:

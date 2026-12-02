@@ -1,3 +1,5 @@
+# Keep the Compose project name used before this file moved into ProjectSourceCode.
+name: group3proj
 services:
   db:
     image: postgres:14
@@ -12,7 +14,7 @@ services:
       start_period: 10s
     volumes:
       - group-project:/var/lib/postgresql/data
-      - ./ProjectSourceCode/src/init_data:/docker-entrypoint-initdb.d
+      - ./src/init_data:/docker-entrypoint-initdb.d
   web-init:
     image: node:lts
     working_dir: /repository
@@ -23,7 +25,7 @@ services:
   web:
     image: node:lts
     user: 'node'
-    working_dir: /repository/ProjectSourceCode/src
+    working_dir: /repository
     env_file: .env
     environment:
       - NODE_ENV=development
@@ -41,7 +43,7 @@ services:
       [
         'sh',
         '-c',
-        'npm ci --workspace=scramble --include-workspace-root=false && node migrateStudy.js && npm --workspace=scramble start',
+        'npm install --no-package-lock --omit=dev && node src/migrateStudy.js && npm start',
       ]
 volumes:
   group-project:

@@ -25,8 +25,11 @@
 - 'password_hash'
 
 ##Running the tests
-From the 'ProjectSourceCode' folder, run:
-docker compose -p lab10-test -f docker-compose.test.yaml up --abort-on-containers-exit --exiit-code-from tests
+From `ProjectSourceCode`, run the suite against the test database.
+
+```sh
+docker compose -p lab10-test -f docker-compose.test.yaml up --abort-on-container-exit --exit-code-from tests
+```
 
 ##Tests Included
 1. Welcome route test

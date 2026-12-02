@@ -32,7 +32,7 @@
   app.engine('hbs', hbs.engine);
   app.set('view engine', 'hbs');
   app.set('views', path.join(__dirname, 'views'));
-  app.use(express.static(path.join(__dirname, 'public')));
+  app.use(express.static(path.join(__dirname, 'resources')));
   app.use(bodyParser.json({ limit: '8mb' })); // specify the usage of JSON for parsing request body.
 
   // initialize session variables
@@ -393,7 +393,7 @@ res.render('pages/home', {
           FROM decks
           LEFT JOIN flashcards ON flashcards.deck_id = decks.deck_id
           WHERE decks.user_id = $1
-            AND decks.visibility IN ('public', 'published')
+            AND decks.visibility IN ('resources', 'published')
           GROUP BY decks.deck_id
           ORDER BY decks.created_at DESC`,
           [friend.user_id]

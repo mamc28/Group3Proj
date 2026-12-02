@@ -5,7 +5,7 @@ const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 
 const template = Handlebars.compile(readFileSync(join(__dirname, '../src/views/pages/set.hbs'), 'utf8'));
-const script = readFileSync(join(__dirname, '../src/public/js/study-set.js'), 'utf8');
+const script = readFileSync(join(__dirname, '../src/resources/js/study-set.js'), 'utf8');
 const intervals = { again: 60, hard: 21600, good: 86400, easy: 345600 };
 const item = (card_id, due = true) => ({ card_id, due, last_reviewed_at: null,
   next_review_at: due ? null : new Date(Date.now() + 60000).toISOString(), intervals });
