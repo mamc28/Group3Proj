@@ -1,53 +1,66 @@
-
 Scramble — Release Notes
 Team: Group 3
 Repository: https://github.com/mamc28/Group3Proj
-Last reviewed: November 3, 2026
+Last updated: December 2, 2026
 
-This changelog summarizes changes on main grouped around weekly TA meetings. Committed code does not by itself confirm full UI integration or successful runtime tests.
-Week 2
-Team: Group 3
-Meeting date: November 2, 2026
-Changes covered: October 27–November 2, 2026
-Repository: https://github.com/mamc28/Group3Proj
-Summary
-Expanded Scramble from its initial project setup into an Express/Handlebars application with authentication routes, an initial dashboard, UI personalization, flashcard/card-set utility modules, and login activity tracking. Also updated the database/Docker setup and reorganized files to match the course's expected repository layout.
-Added: application and user interface
-- Set up the Node.js/Express server, Handlebars page templates, and PostgreSQL connection, building from the course's Lab 7 starter code.
-- Added registration, login, logout, and authenticated home-page routes; registration code uses bcrypt password hashing and login code uses session management.
-- Created a Scramble-branded dashboard layout with a sidebar, welcome message, exam-preparation banner, recent-set area, and card-set creation panel.
-- Styled the login and registration pages and introduced keyboard focus indicators to improve navigation accessibility.
-- Added light/dark theme switching, including a saved preference for subsequent visits.
-- Added show/hide password controls to the login and registration forms.
-- Added links between the login and registration pages.
-Added: study logic and data
-- Implemented reusable JavaScript functions for constructing, finding, editing, reordering, and removing cards and card sets.
-- Added shuffling logic that returns cards in a randomized order without altering the original set's order.
-- Added database fields for login timestamps and user statistics, plus server-side logic that updates current and longest login streaks when a user successfully authenticates.
-Fixes and maintenance
-- Adjusted the Docker Compose web-service working directory and corrected SQL schema punctuation.
-- Updated the database schema as application requirements evolved.
-- Added/updated .gitignore to exclude local environment files and generated dependencies.
-- Reorganized project files under ProjectSourceCode/, MilestoneSubmissions/, and TeamMeetingLogs/ for grading and maintenance; updated paths and README instructions.
-- Updated the second weekly meeting log.
-In progress / verification needed
-- The dashboard's Create new set button is still disabled in the current home.hbs template; Content, Progress, and Friends sidebar options are also labeled "coming soon." The card/card-set utility functions should not yet be described as a completed end-to-end UI workflow.
-- The repository's Issues2Fix file lists a problem logging in after registration and inconsistent availability of light/dark mode on the login screen. These are team-reported items, not independently confirmed current defects; re-test and close/update them if fixed.
-- End-to-end authentication, flashcard creation, deck persistence, and theme behavior have not been independently runtime-tested for these notes.
-- Added a functing "Friends" page where the user can search for user to add or remove as a friend.
-- Added a profile pop-up when clicking on a friend that will show that user's longest streak.
-- Added the user's flashcard sets to the profile pop-up.
-- Added flash card creation system
-- Added different flashcard types (image + text)
-- Added flash card set editing, deletion, and renaming.
+Week 1 — October 26, 2026
+- Recorded the project scope and team details in Milestone1.txt and added the
+  project vision to the README.
+- Set up the initial PostgreSQL schema and Docker Compose services for the
+  database and web app.
+- Started the team meeting log and recorded the weekly deliverables.
+  GitHub: https://github.com/mamc28/Group3Proj/compare/e7bf052...19c0060
 
-November 14, 2026 — Vocabulary Dictionary API:
-- Added a Find definition button to the flashcard editor.
-- Connected the Free Dictionary API through an Express route using Axios.
-- Users can look up an English word, edit its definition, and save it as a flashcard.
-- Added messages for blank input, unknown words, and lookup failures.
-- Reset lookup messages and buttons when adding new cards.
-- Verified successful lookups, unknown-word handling, and saving and viewing definitions in study mode.
-- Added the friend request feature.
-- Added the content page.
-- Added a filtering system to the content page.
+Week 2 — November 2, 2026
+- Built the Express and Handlebars app from the Lab 7 starter code, with
+  registration, login, logout, and an authenticated Home page. Registration
+  hashed passwords with bcrypt, and login used sessions.
+- Styled the dashboard and authentication forms, added keyboard focus
+  indicators, and added light/dark mode, password visibility toggles, and
+  links between login and registration.
+- Added card and set utilities, card shuffling, and database-backed login
+  timestamps and streaks.
+- Updated the database schema and Docker setup and organized the repository
+  into source code, milestone submissions, and meeting logs.
+  GitHub: https://github.com/mamc28/Group3Proj/compare/19c0060...27c1634
+
+Week 3 — November 9, 2026
+- Added manual flashcard set creation, text and image cards, and set editing,
+  renaming, and deletion.
+- Added the Friends page and profile pop-ups showing a friend's longest streak
+  and flashcard sets. Home began displaying the signed-in user's streak.
+- Built the initial Exams page. The Home dashboard integration followed in
+  Week 4.
+- Updated database initialization order and the Docker test setup, added
+  automated registration tests, and drafted the UAT plan.
+  GitHub: https://github.com/mamc28/Group3Proj/compare/27c1634...e924554
+
+Week 4 — November 16, 2026
+- Redesigned flashcard study around card flipping and a distraction-free mode.
+  Added confidence ratings, spaced review scheduling, and a Progress dashboard
+  showing review activity and coverage by set.
+- Added the nearest upcoming exam to Home and updated the Exams page.
+- Added friend requests and a Content page with filtering and sorting. Added
+  flashcard set import and export.
+- Standardized navigation, applied database migrations at startup, and updated
+  the test database schema.
+  GitHub: https://github.com/mamc28/Group3Proj/compare/e924554...6b8842f
+
+Post-meeting updates — November 17–19, 2026
+- Merged the Free Dictionary API integration. The flashcard editor can look up
+  an English word, insert an editable definition, and show messages for blank
+  input, unknown words, or lookup failures.
+- Added public and private visibility for sets and a publishing flow. The set
+  page hides editing and renaming controls for published sets.
+- Fixed a set creation issue and triggered a deployment.
+  GitHub: https://github.com/mamc28/Group3Proj/compare/6b8842f...c2ecad6
+
+Final updates — November 30–December 2, 2026
+- Fixed a deck creation and saving issue by updating the deck visibility
+  migration and including it in the startup migration script.
+- Updated the logout page to redirect to login.
+- Aligned the repository layout with the project guide and updated the README
+  with the directory overview, local run and test commands, and Render link.
+- Recorded four passing UAT cases. The tester initially had trouble leaving
+  distraction-free study and completed the case after finding the exit button.
+  GitHub: https://github.com/mamc28/Group3Proj/compare/c2ecad6...9f8006b
