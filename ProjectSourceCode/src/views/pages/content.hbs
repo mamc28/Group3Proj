@@ -87,18 +87,29 @@
     <h2 class="card-heading" id="sets-heading">Your sets</h2>
     {{#each sets}}
       <article class="recent-set">
-        <h3 class="card-title"><a href="/decks/{{deck_id}}">{{title}}</a></h3>
-        {{#if description}}<p class="card-description">{{description}}</p>{{/if}}
-        <p class="card-description">{{card_count}} · Created {{created_on}}</p>
+        <h3 class="card-title">
+          <a href="/decks/{{deck_id}}">{{title}}</a>
+        </h3>
+        {{#if description}}
+          <p class="card-description">{{description}}</p>
+        {{/if}}
+        <p class="card-description">
+          {{card_count}} · Created {{created_on}} · {{visibility}}
+        </p>
         <nav class="set-actions" aria-label="Manage {{title}}">
-          <a href="/decks/{{deck_id}}/edit">Edit</a>
-          <a href="/decks/{{deck_id}}/rename">Rename</a>
+          {{#if canEdit}}
+            <a href="/decks/{{deck_id}}/edit">Edit</a>
+            <a href="/decks/{{deck_id}}/rename">Rename</a>
+          {{/if}}
           <a class="danger-link" href="/decks/{{deck_id}}/delete">Delete</a>
         </nav>
       </article>
     {{else}}
       {{#if searched}}
-        <p class="card-description">No sets match "{{search}}". <a href="/content">Show all sets</a></p>
+        <p class="card-description">
+          No sets match "{{search}}".
+          <a href="/content">Show all sets</a>
+        </p>
       {{else}}
         <p class="card-description">You haven't made any sets yet. Click "Create new set" to make your first one.</p>
       {{/if}}

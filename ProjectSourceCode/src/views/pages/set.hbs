@@ -9,6 +9,14 @@
       <a class="create-button" href="/decks/{{deck_id}}/edit">Edit set</a>
       <a class="create-button" href="/decks/{{deck_id}}/rename">Rename</a>
     {{/if}}
+    {{#if canCopy}}
+      <form action="/decks/{{deck_id}}/copy" method="POST">
+        <input type="hidden" name="csrfToken" value="{{csrfToken}}">
+        <button class="create-button" type="submit">
+          {{#if isOwner}}Create private copy{{else}}Copy to my sets{{/if}}
+        </button>
+      </form>
+    {{/if}}
     {{#if isOwner}}
       <a class="create-button" href="/decks/{{deck_id}}/export">Export set</a>
       <a class="create-button danger-button" href="/decks/{{deck_id}}/delete">Delete set</a>
@@ -86,4 +94,20 @@
   {{/if}}
   <script src="/js/study-set.js" defer></script>
   <a href="/decks/new">Create another set</a>
+  {{#if showPublishCopyPrompt}}
+    <dialog id="publish-copy-dialog" class="publish-dialog" aria-labelledby="publish-copy-title">
+      <h2 id="publish-copy-title">Set successfully published!</h2>
+      <p>Your set is now published and can no longer be edited.</p>
+      <p>Would you like to create an editable, private copy of this set?</p>
+      <p>The copy will be named <strong>{{copyTitle}}</strong>.</p>
+      <div class="set-actions">
+        <button type="button" class="create-button" id="decline-publish-copy">No thanks</button>
+        <form action="/decks/{{deck_id}}/copy" method="POST">
+          <input type="hidden" name="csrfToken" value="{{csrfToken}}">
+          <button class="submit-button" type="submit">Create private copy</button>
+        </form>
+      </div>
+    </dialog>
+    <script src="/js/publish-copy.js" defer></script>
+  {{/if}}
 </main>

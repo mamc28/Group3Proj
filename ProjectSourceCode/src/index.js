@@ -89,11 +89,20 @@
       const userId = req.session.user.user_id;
 
       const recentSets = await db.any(
-        `SELECT d.deck_id, d.title AS name, COUNT(f.card_id)::int AS "cardCount"
-        FROM decks d LEFT JOIN flashcards f ON f.deck_id = d.deck_id
-        WHERE d.user_id = $1 GROUP BY d.deck_id ORDER BY d.created_at DESC, d.deck_id DESC`,
+        `SELECT
+          d.deck_id,
+          d.title AS name,
+          d.visibility,
+          d.visibility <> 'published' AS "canEdit",
+          COUNT(f.card_id)::int AS "cardCount"
+        FROM decks d
+        LEFT JOIN flashcards f ON f.deck_id = d.deck_id
+        WHERE d.user_id = $1
+        GROUP BY d.deck_id
+        ORDER BY d.created_at DESC, d.deck_id DESC`,
         [userId]
       );
+
       const streak = await db.oneOrNone(
         `SELECT current_streak, longest_streak, last_login_date
         FROM user_stats
@@ -271,8 +280,14 @@ res.render('pages/home', {
           decks.deck_id,
           decks.title,
           decks.description,
+          decks.visibility,
+          decks.visibility <> 'published' AS "canEdit",
           TO_CHAR(decks.created_at, 'Mon FMDD, YYYY') AS created_on,
-          COUNT(flashcards.card_id) || CASE WHEN COUNT(flashcards.card_id) = 1 THEN ' card' ELSE ' cards' END AS card_count
+          COUNT(flashcards.card_id) ||
+            CASE WHEN COUNT(flashcards.card_id) = 1
+              THEN ' card'
+              ELSE ' cards'
+            END AS card_count
         FROM decks
         LEFT JOIN flashcards ON flashcards.deck_id = decks.deck_id
         WHERE decks.user_id = $1
@@ -393,7 +408,7 @@ res.render('pages/home', {
           FROM decks
           LEFT JOIN flashcards ON flashcards.deck_id = decks.deck_id
           WHERE decks.user_id = $1
-            AND decks.visibility IN ('resources', 'published')
+            AND decks.visibility IN ('public', 'published')
           GROUP BY decks.deck_id
           ORDER BY decks.created_at DESC`,
           [friend.user_id]

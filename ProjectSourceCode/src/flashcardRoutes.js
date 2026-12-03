@@ -9,7 +9,7 @@ const { getAccessibleDeck } = require('./deckAccess');
 router.use((req, res, next) => {
   if (!req.session.deckCsrf) req.session.deckCsrf = randomBytes(32).toString('hex');
   res.locals.csrfToken = req.session.deckCsrf;
-  const protectedAction = req.path === '/import' || /^\/[1-9]\d*\/(edit|rename|delete|visibility|publish|copy)$/.test(req.path);
+  const protectedAction = ['/', '/new', '/import'].includes(req.path) || /^\/[1-9]\d*\/(edit|rename|delete|visibility|publish|copy)\/?$/.test(req.path);
   if (req.method === 'POST' && protectedAction) {
     const token = typeof req.body?.csrfToken === 'string' ? req.body.csrfToken : req.get('X-CSRF-Token') || '';
     const expected = Buffer.from(req.session.deckCsrf);
@@ -40,7 +40,7 @@ router.get('/dictionary', async (req, res) => {
 
     try {
         const response = await axios.get(
-            `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`,
+            `https\://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`,
             { timeout: 8000 }
         );
 
@@ -480,6 +480,100 @@ router.get(['/:id/cards/:cardId/image', '/:id/cards/:cardId/back-image'], async 
 
 router.use('/:id/study', require('./studyRoutes'));
 
+router.post('/:id/copy', async (req, res) => {
+  const userId = req.session.user.user_id;
+
+  try {
+    const copiedDeck = await db.tx(async transaction => {
+
+      // Prevent the source deck from changing during the copy.
+      const source = await transaction.oneOrNone(
+        `SELECT deck_id
+         FROM decks
+         WHERE deck_id = $1
+         FOR SHARE`,
+        [req.params.id]
+      );
+
+      if (!source) return null;
+
+      // Verify that the user has permission to access the set.
+      const deck = await getAccessibleDeck(
+        req.params.id,
+        userId,
+        transaction
+      );
+
+      if (!deck) return null;
+
+      const isOwner = deck.user_id === userId;
+
+      // Owners can copy their own published sets.
+      if (isOwner && deck.visibility !== 'published') {
+        return null;
+      }
+
+      // Friends receive public copies.
+      // Owners of published sets receive private copies.
+      const visibility = isOwner ? 'private' : 'public';
+
+      const title =
+        Array.from(deck.title).slice(0, 93).join('') + ' - copy';
+
+      // Create the new deck.
+      const created = await transaction.one(
+        `INSERT INTO decks(user_id, title, description, visibility)
+         VALUES($1, $2, $3, $4)
+         RETURNING deck_id`,
+        [userId, title, deck.description, visibility]
+      );
+
+      // Copy all cards, including their images.
+      await transaction.none(
+        `INSERT INTO flashcards(
+          deck_id,
+          question,
+          answer,
+          image_data,
+          image_type,
+          front_type,
+          back_image_data,
+          back_image_type
+        )
+        SELECT
+          $1,
+          question,
+          answer,
+          image_data,
+          image_type,
+          front_type,
+          back_image_data,
+          back_image_type
+        FROM flashcards
+        WHERE deck_id = $2
+        ORDER BY card_id`,
+        [created.deck_id, deck.deck_id]
+      );
+
+      return created;
+    });
+
+    if (!copiedDeck) {
+      return res.status(403).send(
+        'This set is unavailable or cannot be copied.'
+      );
+    }
+
+    return res.redirect(`/decks/${copiedDeck.deck_id}`);
+
+  } catch (error) {
+    console.error('Unable to copy set:', error.code);
+
+    return res.status(500).send(
+      'Unable to copy this set. Please try again.'
+    );
+  }
+});
 
 router.post('/:id/publish', async (req, res) => {
   if (req.body.confirmPublish !== 'yes') {
@@ -503,6 +597,8 @@ router.post('/:id/publish', async (req, res) => {
       );
     }
 
+    req.session.justPublishedDeck = updated.deck_id;
+
     return res.redirect(`/decks/${updated.deck_id}`);
   } catch (error) {
     console.error('Unable to publish set:', error.code);
@@ -525,13 +621,19 @@ router.get('/:id', async (req, res) => {
       'SELECT card_id, question, answer, image_type, back_image_type, front_type IN (\'image-text\', \'image-both\') AS "showFrontText" FROM flashcards WHERE deck_id = $1 ORDER BY card_id', [deck.deck_id]
     );
     const isOwner = deck.user_id === req.session.user.user_id;
+    const showPublishCopyPrompt = isOwner &&
+      deck.visibility === 'published' &&
+      req.session.justPublishedDeck === deck.deck_id;
+    if (showPublishCopyPrompt) delete req.session.justPublishedDeck;
 
     return res.render('pages/set', {
       ...deck,
       cards,
       isOwner,
       canEdit: isOwner && deck.visibility !== 'published',
-      canCopy: !isOwner,
+      showPublishCopyPrompt,
+      copyTitle: Array.from(deck.title).slice(0, 93).join('') + ' - copy',
+      canCopy: !isOwner || deck.visibility === 'published',
       isPublic: deck.visibility === 'public',
       isPrivate: deck.visibility === 'private',
       isPublished: deck.visibility === 'published'

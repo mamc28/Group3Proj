@@ -76,13 +76,18 @@
 
   <section class="dashboard-card" aria-labelledby="recent-heading">
     <h2 class="card-heading" id="recent-heading">Your sets</h2>
+
     {{#each recentSets}}
       <article class="recent-set">
-        <h3 class="card-title"><a href="/decks/{{deck_id}}">{{name}}</a></h3>
-        <p class="card-description">{{cardCount}} cards</p>
+        <h3 class="card-title">
+          <a href="/decks/{{deck_id}}">{{name}}</a>
+        </h3>
+        <p class="card-description">{{cardCount}} cards · {{visibility}}</p>
         <nav class="set-actions" aria-label="Manage {{name}}">
-          <a href="/decks/{{deck_id}}/edit">Edit</a>
-          <a href="/decks/{{deck_id}}/rename">Rename</a>
+          {{#if canEdit}}
+            <a href="/decks/{{deck_id}}/edit">Edit</a>
+            <a href="/decks/{{deck_id}}/rename">Rename</a>
+          {{/if}}
           <a class="danger-link" href="/decks/{{deck_id}}/delete">Delete</a>
         </nav>
       </article>
