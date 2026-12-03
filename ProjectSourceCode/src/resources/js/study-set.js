@@ -12,6 +12,7 @@
   const endpoint = `/decks/${session.dataset.deckId}/study`;
   const focusDialog = get('focus-dialog');
   let queue = [];
+  let currentIndex = 0;
   let current = null;
   let finished = false;
   let flipped = false;
@@ -72,7 +73,7 @@
   }
 
   function render() {
-    current = queue[0];
+    current = queue[currentIndex];
     pending = null;
     finished = false;
     updateHomeLink();
@@ -92,6 +93,8 @@
       button.querySelector('span').textContent = intervalLabel(current.intervals[button.dataset.rating]);
     }
     get('flip').disabled = false;
+    get('prev').disabled = currentIndex === 0;
+    get('next').disabled = currentIndex === queue.length - 1;
     get('count').textContent = `${queue.length} due · ${reviewed} reviewed this visit`;
     get('progress').max = reviewed + queue.length;
     get('progress').value = reviewed;
@@ -113,6 +116,7 @@
         throw new Error('This set has new cards. Reload the page to study the updated set.');
       }
       queue = result.cards.filter(item => item.due);
+      currentIndex = 0;
       if (queue.length) {
         render();
         if (moveFocus) card.focus();
@@ -148,7 +152,13 @@
       get('restart').disabled = false;
     }
   }
-
+  function navigateCard(direction) {
+    if (!current || saving || loading || pending) return;
+    const nextIndex = currentIndex + direction;
+    if (nextIndex < 0 || nextIndex >= queue.length) return;
+    currentIndex = nextIndex;
+    render();
+  }
   function flip() {
     if (!current || saving || loading || pending) return;
     setSide(!flipped);
@@ -166,7 +176,10 @@
     saving = true;
     showError();
     session.setAttribute('aria-busy', 'true');
+    get('prev').disabled = true;
+    get('next').disabled = true;
     get('flip').disabled = true;
+    
     ratingButtons.forEach(button => { button.disabled = true; });
     try {
       await jsonRequest(`${endpoint}/reviews`, {
@@ -204,6 +217,8 @@
     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); flip(); }
   });
   get('flip').addEventListener('click', flip);
+  get('prev').addEventListener('click', () => navigateCard(-1));
+  get('next').addEventListener('click', () => navigateCard(1));
   ratingButtons.forEach(button => button.addEventListener('click', () => rate(button.dataset.rating)));
   get('restart').addEventListener('click', () => loadQueue(true));
   const sessionMarker = document.createComment('study session position');
