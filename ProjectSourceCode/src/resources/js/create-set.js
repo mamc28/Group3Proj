@@ -20,7 +20,7 @@
 
     container.addEventListener('click', async event => {
         const button = event.target.closest('.lookup-word');
-        if (!button) return;
+        if (!button || button.disabled) return;
 
         const card = button.closest('.card-fields');
         const front = card.querySelector('.card-question');
@@ -34,6 +34,12 @@
             return;
         }
 
+        if (word.length > 100) {
+            message.textContent = 'Enter a word up to 100 characters.';
+            front.focus();
+            return;
+        }
+
         if (back.value.trim() &&
             !window.confirm('Replace the current back text with a definition?')) {
             return;
@@ -41,41 +47,82 @@
 
         const originalAnswer = back.value;
         button.disabled = true;
-        message.textContent = 'looking up definition...';
+        message.textContent = 'Looking up definition...';
 
-    try {
-        const response = await fetch(
-            `/decks/dictionary?word=${encodeURIComponent(word)}`
-        );
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
 
-    if (response.redirected) {
-        throw new Error('Please log in again before looking up a word.');
-    }
+        try {
+            // Request the definition directly from the browser.
+            const response = await fetch(
+                `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`,
+                {
+                    headers: {
+                        Accept: 'application/json',
+                    },
+                    signal: controller.signal,
+                }
+            );
 
-    const data = await response.json();
+            if (response.status === 404) {
+                message.textContent = 'No definition found. Check the spelling.';
+                return;
+            }
 
-        if (!response.ok) {
-            throw new Error(data.message || "Unable to find a definition.");
-        }
+            if (!response.ok) {
+                throw new Error(`Dictionary API returned ${response.status}.`);
+            }
 
-        if (typeof data.definition !== 'string') {
-            throw new Error('No definition was returned.');
-        }
+            const data = await response.json();
+            const entry = data?.[0];
 
-        if (front.value.trim() !== word || back.value !== originalAnswer) {
-            message.textContent = 'Card text changed. Click Find definition again.';
-            return;
-        }
+            // Find the first meaning containing a valid definition.
+            const meaning = entry?.meanings?.find(item =>
+                item.definitions?.some(item =>
+                    typeof item.definition === 'string' &&
+                    item.definition.trim()
+                )
+            );
 
-        back.value = data.definition;
+            const definition = meaning?.definitions?.find(item =>
+                typeof item.definition === 'string' &&
+                item.definition.trim()
+            );
+
+            if (!definition) {
+                message.textContent = 'No definition found. Try another word.';
+                return;
+            }
+
+            // Prevent overwriting text changed during the lookup.
+            if (front.value.trim() !== word || back.value !== originalAnswer) {
+                message.textContent = 'Card text changed. Click Find definition again.';
+                return;
+            }
+
+            if (!container.contains(card)) return;
+
+            back.value = definition.definition;
+
+            // Notify other scripts that the card has been modified.
+            back.dispatchEvent(new Event('input', { bubbles: true }));
+
             message.textContent = 'Definition added. You can edit it before saving.';
+
         } catch (error) {
-            message.textContent = error.message || 'Dictionary lookup failed.';
+            console.error('Dictionary lookup failed:', error);
+
+            if (error.name === 'AbortError') {
+                message.textContent = 'Dictionary lookup timed out. Please try again.';
+            } else {
+                message.textContent = 'Dictionary lookup is unavailable. Please try again.';
+            }
+
         } finally {
+            clearTimeout(timeout);
             button.disabled = false;
         }
-    
-        });
+    });
 
   add.hidden = false;
   renumber();
