@@ -40,8 +40,14 @@ router.get('/dictionary', async (req, res) => {
 
     try {
         const response = await axios.get(
-            `https\://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`,
-            { timeout: 8000 }
+            `https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`,
+            {
+                timeout: 8000,
+                headers: {
+                    'User-Agent': 'Scramble/1.0',
+                    'Accept': 'application/json',
+                },
+            }
         );
 
         const entry = response.data?.[0];
@@ -78,6 +84,14 @@ router.get('/dictionary', async (req, res) => {
             code: error.code,
             status: error.response?.status,
             name: error.name,
+            message: error.message,
+            server: error.response?.headers?.['server'],
+            contentType: error.response?.headers?.['content-type'],
+            cfRay: error.response?.headers?.['cf-ray'],
+            cfMitigated: error.response?.headers?.['cf-mitigated'],
+            responseBody: typeof error.response?.data === 'string'
+                ? error.response.data.slice(0, 1500)
+                : error.response?.data,
         });
         return res.status(502).json({
             message: 'Dictionary lookup is unavailable. Please try again.',
