@@ -99,6 +99,7 @@
 
 <dialog class="set-dialog" id="new-set-dialog" aria-labelledby="new-set-heading">
   <form action="/decks/new" method="post" id="new-set-details">
+    <input type="hidden" name="csrfToken" value="{{csrfToken}}">
     <h2 id="new-set-heading">Create a new set</h2>
     <p class="card-description">Give your set a name, then start adding cards.</p>
     <label class="field-label" for="new-set-title">Name</label>

@@ -12,6 +12,7 @@
   const { db } = require('./db');
   const flashcardRoutes = require('./flashcardRoutes');
   const examRoutes = require('./examRoutes');
+  const { randomBytes } = require('node:crypto');
 
   // *****************************************************
   // <!-- Section 2 : Connect to DB -->
@@ -60,6 +61,8 @@
       // Default to login page.
       return res.redirect('/login');
     }
+    req.session.deckCsrf ||= randomBytes(32).toString('hex');
+    res.locals.csrfToken = req.session.deckCsrf;
     res.locals.isAuthenticated = true;
     res.locals.username = req.session.user.username;
     const path = req.originalUrl.split('?')[0];
