@@ -345,3 +345,40 @@ html:has(.set-dialog[open]) { overflow: hidden; }
 /* Light mode */
 .light-mode .publish-dialog {background: #d0ddec; border-color: #9195b0; color: #21213b; color-scheme: light; }
 @media (max-width: 600px) {.set-editor-header {align-items: flex-start; flex-direction: column; }}
+/*layout for smaller screens */
+@media (max-width: 800px) {
+  .dashboard {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    flex: none;
+    width: 100%;
+    min-height: auto;
+    padding: 1rem;
+  }
+
+  .sidebar-description {
+    margin-bottom: 1rem;
+  }
+
+  .navigation-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+
+  .sidebar-theme-control {
+    padding-top: 1rem;
+  }
+
+  .dashboard-content {
+    flex: none;
+    width: 100%;
+    padding: 1.5rem;
+  }
+
+  .set-content {
+    width: 100%;
+  }
+}
