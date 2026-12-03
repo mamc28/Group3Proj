@@ -175,7 +175,8 @@ router.post(['/', '/:id/edit'], async (req, res) => { // Handles save set reques
         }
         await transaction.none(
           `UPDATE decks
-           SET title = $1, description = $2, visibility = $3
+           SET title = $1, description = $2, visibility = $3,
+               points_revision = points_revision + 1
            WHERE deck_id = $4`,
           [title, description, visibility, created.deck_id]
         );
@@ -479,6 +480,7 @@ router.get(['/:id/cards/:cardId/image', '/:id/cards/:cardId/back-image'], async 
 
 
 router.use('/:id/study', require('./studyRoutes'));
+router.use('/:id/points', require('./pointsRoutes'));
 
 router.post('/:id/copy', async (req, res) => {
   const userId = req.session.user.user_id;
@@ -583,7 +585,7 @@ router.post('/:id/publish', async (req, res) => {
   try {
     const updated = await db.oneOrNone(
       `UPDATE decks
-       SET visibility = 'published'
+       SET visibility = 'published', points_revision = points_revision + 1
        WHERE deck_id = $1
          AND user_id = $2
          AND visibility IN ('public', 'private')

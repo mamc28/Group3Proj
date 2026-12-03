@@ -1,0 +1,63 @@
+<main class="set-content">
+  <a href="/decks/{{deck_id}}">Back to set</a>
+  <h1>Points-based study: {{title}}</h1>
+  {{#if inAttempt}}
+    {{#if finished}}
+      <section class="dashboard-card">
+        <h2>Attempt complete!</h2>
+        <p>Final score: <strong>{{score}} / {{total}}</strong></p>
+        <p>Personal best: <strong>{{personalBest}} / {{total}}</strong></p>
+        <a class="create-button" href="/decks/{{deck_id}}/points">View scores and play again</a>
+      </section>
+    {{else}}
+      <p>Card {{cardNumber}} of {{total}} · Score: {{score}}</p>
+      <progress class="points-progress" value="{{position}}" max="{{total}}" aria-label="Cards answered"></progress>
+      <section class="dashboard-card">
+        <h2 class="card-heading">Question</h2>
+        {{#if card.image_type}}
+          <img class="card-image-preview" src="/decks/{{deck_id}}/cards/{{card.card_id}}/image" alt="Question image">
+          {{#if card.showFrontText}}<p class="card-text">{{card.question}}</p>{{/if}}
+        {{else}}
+          <p class="card-text">{{card.question}}</p>
+        {{/if}}
+        <form action="/decks/{{deck_id}}/points/{{attemptId}}/answer" method="post">
+          <input type="hidden" name="csrfToken" value="{{csrfToken}}">
+          <input type="hidden" name="position" value="{{position}}">
+          <label class="field-label" for="points-answer">Your answer</label>
+          <textarea class="field-input" id="points-answer" name="answer" rows="3" autofocus required></textarea>
+          <div class="set-actions">
+            <button class="submit-button" type="submit" name="action" value="answer">Submit answer</button>
+            <button class="create-button" type="submit" name="action" value="skip" formnovalidate>Skip card</button>
+          </div>
+        </form>
+      </section>
+      <a href="/decks/{{deck_id}}/points">Leave attempt</a>
+    {{/if}}
+  {{else}}
+    <section class="dashboard-card">
+      <h2 class="card-heading">Personal best</h2>
+      {{#if hasBest}}<p><strong>{{personalBest}} / {{total}}</strong></p>{{else}}<p>No completed attempts yet.</p>{{/if}}
+      <p>Answer each card once. Each correct answer earns one point. Answers must match the saved answer, ignoring capitalization and surrounding whitespace.</p>
+      {{#if total}}
+        <form action="/decks/{{deck_id}}/points/start" method="post">
+          <input type="hidden" name="csrfToken" value="{{csrfToken}}">
+          <button class="submit-button" type="submit">Start points-based study</button>
+        </form>
+      {{else}}<p>This set has no cards.</p>{{/if}}
+    </section>
+    {{#if isPublished}}
+      <section class="dashboard-card">
+        <h2 class="card-heading">All-time leaderboard</h2>
+        <ol class="friend-list">
+          {{#each allTime}}<li class="friend-row"><span>{{username}}</span><strong>{{score}} / {{../total}}</strong></li>{{else}}<li>No completed attempts yet.</li>{{/each}}
+        </ol>
+      </section>
+      <section class="dashboard-card">
+        <h2 class="card-heading">Last 7 days leaderboard</h2>
+        <ol class="friend-list">
+          {{#each weekly}}<li class="friend-row"><span>{{username}}</span><strong>{{score}} / {{../total}}</strong></li>{{else}}<li>No completed attempts this week.</li>{{/each}}
+        </ol>
+      </section>
+    {{/if}}
+  {{/if}}
+</main>

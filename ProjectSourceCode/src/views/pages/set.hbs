@@ -26,8 +26,16 @@
   <section class="study-session" aria-label="Study cards" data-deck-id="{{deck_id}}" data-csrf-token="{{csrfToken}}" hidden>
     <header class="study-toolbar">
       <h2 class="card-heading">Study flashcards</h2>
-      <button type="button" class="create-button" id="study-focus" aria-haspopup="dialog">Distraction-free studying</button>
-      <button type="button" class="create-button" id="study-exit" hidden>Exit distraction-free studying</button>
+      <div class="set-actions">
+        <a class="create-button" id="points-study-button"href="/decks/{{deck_id}}/points">Points-based study and scores</a>
+        {{#if isOwner}}
+          <button type="button" class="create-button" id="study-focus" aria-haspopup="dialog">Distraction-free studying</button>
+          <button type="button" class="create-button" id="study-exit" hidden>Exit distraction-free studying</button>
+        {{else}}
+          <button type="button" id="study-focus" hidden></button>
+          <button type="button" id="study-exit" hidden></button>
+        {{/if}}
+      </div>
     </header>
     <div class="study-progress"><span id="study-count"></span><span>New and due cards</span></div>
     <progress id="study-progress" value="0" max="{{cards.length}}" aria-label="Cards reviewed"></progress>

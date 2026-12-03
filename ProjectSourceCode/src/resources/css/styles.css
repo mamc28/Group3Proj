@@ -382,3 +382,13 @@ html:has(.set-dialog[open]) { overflow: hidden; }
     width: 100%;
   }
 }
+
+.study-toolbar .set-actions {margin: 0;}
+.points-progress {display: block;width: 100%;height: .5rem;margin: .75rem 0 1.5rem;accent-color: #a39cf7;}
+.light-mode .points-progress {accent-color: #655cc6;}
+
+/* Hide points-based studying during distraction-free study */
+#study-focus-dialog #points-study-button {display: none;}
+
+/* Ensure hidden study controls remain hidden */
+.study-toolbar [hidden] {display: none;}

@@ -8,6 +8,7 @@ const migrations = [
   '003_card_reviews.sql',
   '004_friend_requests.sql',
   '005_deck_visibility.sql',
+  '006_point_attempts.sql'
 ];
 
 db.tx(async t => {
